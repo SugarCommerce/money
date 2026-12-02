@@ -158,6 +158,7 @@ ordinary price.
 ```php
 Money::percentage( 180, 17.5 );    // 32 — the tie floats round down, rounded up
 Money::allocate( 100, 3 );         // [ 34, 33, 33 ]
+Money::allocate_by( 4999, [ 'ada' => 70, 'bob' => 30 ] ); // [ 'ada' => 3499, 'bob' => 1500 ]
 
 use SugarCommerce\Money\Rate;
 

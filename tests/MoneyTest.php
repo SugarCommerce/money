@@ -310,6 +310,59 @@ final class MoneyTest extends TestCase {
 		Money::allocate( 100, 0 );
 	}
 
+	/**
+	 * 70/30 of 4999 is 3499.3 and 1499.7: rounded each way that is 4998.
+	 * The unit goes to the share that lost the most to rounding.
+	 */
+	public function test_allocation_by_weight_keeps_the_total_and_the_keys(): void {
+		$this->assertSame(
+			array(
+				'ada' => 3499,
+				'bob' => 1500,
+			),
+			Money::allocate_by( 4999, array( 'ada' => 70, 'bob' => 30 ) )
+		);
+
+		$this->assertSame( array( 7 => 34, 9 => 33, 3 => 33 ), Money::allocate_by( 100, array( 7 => 1, 9 => 1, 3 => 1 ) ) );
+	}
+
+	public function test_allocation_by_weight_never_loses_a_unit(): void {
+		$sets = array(
+			array( 1, 1, 1 ),
+			array( 4999, 2500, 1 ),
+			array( 0, 3, 0, 7 ),
+			array( 333, 333, 334 ),
+		);
+
+		foreach ( array( 1, 7, 100, 4999, 123456789, -250 ) as $amount ) {
+			foreach ( $sets as $weights ) {
+				$shares = Money::allocate_by( $amount, $weights );
+
+				$this->assertSame( $amount, array_sum( $shares ), $amount . ' by ' . implode( '/', $weights ) );
+
+				foreach ( $weights as $key => $weight ) {
+					if ( 0 === $weight ) {
+						$this->assertSame( 0, $shares[ $key ], 'Nothing to a share weighted nought.' );
+					}
+				}
+			}
+		}
+	}
+
+	public function test_allocation_by_weight_refuses_what_cannot_be_split(): void {
+		foreach ( array( array(), array( 0, 0 ), array( 1, -1 ), array( 1.5, 1 ), array( PHP_INT_MAX, 1 ) ) as $weights ) {
+			try {
+				Money::allocate_by( 100, $weights );
+				$this->fail( 'Split by ' . implode( ',', array_map( 'strval', $weights ) ) );
+			} catch ( \InvalidArgumentException $e ) {
+				$this->assertNotSame( '', $e->getMessage() );
+			}
+		}
+
+		$this->expectException( \InvalidArgumentException::class );
+		Money::allocate_by( PHP_INT_MAX, array( 2, 1 ) );
+	}
+
 	/* ─── Lookups ───────────────────────────────────────────────────── */
 
 

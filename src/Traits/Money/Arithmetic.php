@@ -1,6 +1,6 @@
 <?php
 /**
- * Sums on amounts: percentage(), allocate(), saving_percentage().
+ * Sums on amounts: percentage(), allocate(), allocate_by(), saving_percentage().
  *
  * @package   SugarCommerce\Money
  * @copyright Copyright (c) 2026, ArrayPress Limited
@@ -13,7 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Money\Traits\Money;
 
 /**
- * Sums on amounts: percentage(), allocate(), saving_percentage().
+ * Sums on amounts: percentage(), allocate(), allocate_by(), saving_percentage().
  *
  * Integer arithmetic with the rounding rule written once, so a total
  * always equals the sum of its lines.
@@ -117,6 +117,88 @@ trait Arithmetic {
 		}
 
 		return $shares;
+	}
+
+	/**
+	 * Split an amount in proportion to weights, the shares still summing
+	 * to the original.
+	 *
+	 * A refund of part of an order spread over its lines by what each was
+	 * charged; a sale's earnings split 70/30 between two collaborators.
+	 * Each share is rounded down, and the units left over go one each to
+	 * the shares that lost the most to rounding (the first given, on a
+	 * tie), so the total always holds and no share is off by more than one.
+	 *
+	 * The arithmetic is integer: weights are whole numbers -- minor units,
+	 * or basis points for a percentage with decimals.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int             $amount  Amount in the smallest currency unit.
+	 * @param array<int|string, int> $weights Non-negative weights, by key.
+	 *
+	 * @return array<int|string, int> Shares by the same keys, in the same
+	 *                                order, summing exactly to `$amount`.
+	 *
+	 * @throws \InvalidArgumentException When there are no weights, one is
+	 *                                   not a non-negative integer, they add
+	 *                                   up to nothing, or the sum would leave
+	 *                                   integer range.
+	 */
+	public static function allocate_by( int $amount, array $weights ): array {
+		if ( array() === $weights ) {
+			throw new \InvalidArgumentException( 'Cannot split an amount by no weights.' );
+		}
+
+		$total = 0;
+
+		foreach ( $weights as $weight ) {
+			if ( ! is_int( $weight ) || $weight < 0 ) {
+				throw new \InvalidArgumentException( 'A weight must be a whole number of nought or more.' );
+			}
+
+			if ( $weight > PHP_INT_MAX - $total ) {
+				throw new \InvalidArgumentException( 'Those weights are larger than this system can represent.' );
+			}
+
+			$total += $weight;
+		}
+
+		if ( 0 === $total ) {
+			throw new \InvalidArgumentException( 'Cannot split an amount by weights that add up to nothing.' );
+		}
+
+		if ( PHP_INT_MIN === $amount || max( $weights ) > 0 && abs( $amount ) > intdiv( PHP_INT_MAX, max( $weights ) ) ) {
+			throw new \InvalidArgumentException( 'That amount is larger than this system can split exactly.' );
+		}
+
+		$sign       = $amount < 0 ? -1 : 1;
+		$whole      = abs( $amount );
+		$shares     = array();
+		$remainders = array();
+		$left       = $whole;
+
+		foreach ( $weights as $key => $weight ) {
+			$product            = $whole * $weight;
+			$shares[ $key ]     = intdiv( $product, $total );
+			$remainders[ $key ] = $product % $total;
+			$left              -= $shares[ $key ];
+		}
+
+		// Largest remainder first; the sort is stable, so a tie goes to the
+		// key given first.
+		arsort( $remainders );
+
+		foreach ( array_keys( $remainders ) as $key ) {
+			if ( $left < 1 ) {
+				break;
+			}
+
+			++$shares[ $key ];
+			--$left;
+		}
+
+		return array_map( static fn( int $share ): int => $share * $sign, $shares );
 	}
 
 	/**
