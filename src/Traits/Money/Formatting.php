@@ -204,6 +204,55 @@ trait Formatting {
 	}
 
 	/**
+	 * The decimal string for an amount, at another system's number of
+	 * places.
+	 *
+	 * For an API that writes a currency with other decimals than ISO 4217
+	 * gives it -- none for forints where ISO has two, two for a currency
+	 * with three -- and takes the amount as a plain decimal string. Fewer
+	 * places than the currency's are rounded half away from zero, as
+	 * round() does; check the amount divides first where a rounded figure
+	 * would be a different charge. More places are noughts added. Never
+	 * through a float, so a large amount keeps its last digits.
+	 *
+	 *     Money::decimal_at( 4900, 'USD', 2 );    // 49.00
+	 *     Money::decimal_at( 150050, 'HUF', 0 );  // 1501
+	 *     Money::decimal_at( 1000, 'JPY', 2 );    // 1000.00
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int    $amount Amount in the currency's smallest unit.
+	 * @param string $code   ISO-4217 code.
+	 * @param int    $places The decimals to write it with; 0 for none.
+	 *
+	 * @return string No separators: `49.00`, `-5.00`, `1501`.
+	 */
+	public static function decimal_at( int $amount, string $code, int $places ): string {
+		$places = max( 0, $places );
+		$own    = Currencies::decimals( $code );
+
+		if ( $places === $own ) {
+			return self::digits( $amount, $own, false, false );
+		}
+
+		if ( $places > $own ) {
+			$written = self::digits( $amount, $own, false, false );
+
+			return $written . ( 0 === $own ? '.' : '' ) . str_repeat( '0', $places - $own );
+		}
+
+		$unit     = 10 ** ( $own - $places );
+		$quotient = intdiv( $amount, $unit );
+		$left     = $amount % $unit;
+
+		if ( 2 * abs( $left ) >= $unit ) {
+			$quotient += $amount < 0 ? -1 : 1;
+		}
+
+		return self::digits( $quotient, $places, false, false );
+	}
+
+	/**
 	 * Write minor units out as a decimal, exactly.
 	 *
 	 * The digits are split as a string rather than divided. Converting to

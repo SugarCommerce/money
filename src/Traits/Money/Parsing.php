@@ -166,6 +166,52 @@ trait Parsing {
 	}
 
 	/**
+	 * A plain decimal another system wrote, as minor units.
+	 *
+	 * For an amount an API answered with -- `"49.00"`, `"1000"`, `"-5.5"`
+	 * -- and nothing else: digits, at most one point, a leading minus. Not
+	 * parse(), which reads what people type and would make something of
+	 * `1e3` or `$5`. Digits past the currency's exponent must be noughts
+	 * (`"1000.00"` yen is 1000); an amount finer than the currency is no
+	 * amount. Never through a float.
+	 *
+	 *     Money::from_decimal( '49.00', 'USD' );  // 4900
+	 *     Money::from_decimal( '1501', 'HUF' );   // 150100
+	 *     Money::from_decimal( '1.234', 'USD' );  // null
+	 *     Money::from_decimal( '1e3', 'USD' );    // null
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $value The decimal.
+	 * @param string $code  ISO-4217 code.
+	 *
+	 * @return int|null Null when it is not a plain decimal, is finer than
+	 *                  the currency, or is too large to hold.
+	 */
+	public static function from_decimal( string $value, string $code ): ?int {
+		$value = trim( $value );
+
+		if ( ! preg_match( '/^(-?)(\d*)(?:\.(\d+))?$/', $value, $parts ) || ( '' === $parts[2] && '' === ( $parts[3] ?? '' ) ) ) {
+			return null;
+		}
+
+		$decimals = Currencies::decimals( $code );
+		$tail     = (string) ( $parts[3] ?? '' );
+
+		if ( '' !== trim( substr( $tail, $decimals ), '0' ) ) {
+			return null;
+		}
+
+		try {
+			$amount = self::digits_to_int( $parts[2] . str_pad( substr( $tail, 0, $decimals ), $decimals, '0' ) );
+		} catch ( \InvalidArgumentException ) {
+			return null;
+		}
+
+		return '-' === $parts[1] ? -$amount : $amount;
+	}
+
+	/**
 	 * Input with every digit written as an ASCII one.
 	 *
 	 * `١٠٠` on an Arabic keyboard and `１００` from a Japanese input method
