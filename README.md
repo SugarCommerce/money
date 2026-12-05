@@ -87,6 +87,7 @@ Money::decimal( 1234567, 'KWD', false );   // 1234.567 — for a CSV, every plac
 Money::input_value( 123450, 'USD' );       // 1234.50 — for a form field
 Money::value( $total, 'GBP', true );       // £12.00, or — when the total is null
 Money::decimal_at( 150050, 'HUF', 0 );     // 1501 — at an API's own places, rounded half away from zero
+Money::is_exact_at( 150050, 'HUF', 0 );    // false — that would be rounded; step_at( 'HUF', 0 ) is 100
 ```
 
 `compact` is for a price being advertised, never a receipt. `locale` needs
@@ -105,6 +106,8 @@ Money::sanitize_input( $_POST['price'] ?? null, 'USD' );   // an int, a missing 
 Money::sanitize_amount( '1999' );           // minor units from an API or a column, never negative
 Money::sanitize_exchange_rate( '1.2345' );  // 1.2345, or 0.0 when it is not a rate
 Money::from_decimal( '49.00', 'USD' );      // 4900 — a plain decimal an API wrote; null for '1e3' or '1.234'
+Money::from_amount( [ 'currency' => 'EUR', 'value' => '-5.00' ] );   // -500 — an API's money object
+Money::from_amount( $money, '', 'currency_code' );                     // the same, under PayPal's names
 ```
 
 `parse()` throws `InvalidArgumentException` for an amount too large for an

@@ -253,6 +253,48 @@ trait Formatting {
 	}
 
 	/**
+	 * The smallest amount another system can say in a currency at its own
+	 * number of places, in this currency's minor units.
+	 *
+	 * One where it keeps as many places as ISO 4217 gives the currency, or
+	 * more; a hundred for forints said whole (two places here, none
+	 * there).
+	 *
+	 *     Money::step_at( 'USD', 2 );  // 1
+	 *     Money::step_at( 'HUF', 0 );  // 100
+	 *     Money::step_at( 'JPY', 2 );  // 1
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $code   ISO-4217 code.
+	 * @param int    $places The decimals the other system writes it with.
+	 *
+	 * @return int
+	 */
+	public static function step_at( string $code, int $places ): int {
+		return 10 ** max( 0, Currencies::decimals( $code ) - max( 0, $places ) );
+	}
+
+	/**
+	 * Whether an amount can be written at another system's number of
+	 * places without rounding: decimal_at() says it exactly.
+	 *
+	 *     Money::is_exact_at( 150000, 'HUF', 0 );  // true
+	 *     Money::is_exact_at( 150050, 'HUF', 0 );  // false
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int    $amount Amount in the currency's smallest unit.
+	 * @param string $code   ISO-4217 code.
+	 * @param int    $places The decimals the other system writes it with.
+	 *
+	 * @return bool
+	 */
+	public static function is_exact_at( int $amount, string $code, int $places ): bool {
+		return 0 === $amount % self::step_at( $code, $places );
+	}
+
+	/**
 	 * Write minor units out as a decimal, exactly.
 	 *
 	 * The digits are split as a string rather than divided. Converting to

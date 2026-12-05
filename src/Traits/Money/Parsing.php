@@ -169,7 +169,7 @@ trait Parsing {
 	 * A plain decimal another system wrote, as minor units.
 	 *
 	 * For an amount an API answered with -- `"49.00"`, `"1000"`, `"-5.5"`
-	 * -- and nothing else: digits, at most one point, a leading minus. Not
+	 * -- and nothing else: digits, at most one point, a leading sign. Not
 	 * parse(), which reads what people type and would make something of
 	 * `1e3` or `$5`. Digits past the currency's exponent must be noughts
 	 * (`"1000.00"` yen is 1000); an amount finer than the currency is no
@@ -179,6 +179,7 @@ trait Parsing {
 	 *     Money::from_decimal( '1501', 'HUF' );   // 150100
 	 *     Money::from_decimal( '1.234', 'USD' );  // null
 	 *     Money::from_decimal( '1e3', 'USD' );    // null
+	 *     Money::from_decimal( '-5.00', 'EUR' );  // -500
 	 *
 	 * @since 1.0.0
 	 *
@@ -191,7 +192,7 @@ trait Parsing {
 	public static function from_decimal( string $value, string $code ): ?int {
 		$value = trim( $value );
 
-		if ( ! preg_match( '/^(-?)(\d*)(?:\.(\d+))?$/', $value, $parts ) || ( '' === $parts[2] && '' === ( $parts[3] ?? '' ) ) ) {
+		if ( ! preg_match( '/^([-+]?)(\d*)(?:\.(\d+))?$/', $value, $parts ) || ( '' === $parts[2] && '' === ( $parts[3] ?? '' ) ) ) {
 			return null;
 		}
 
@@ -209,6 +210,42 @@ trait Parsing {
 		}
 
 		return '-' === $parts[1] ? -$amount : $amount;
+	}
+
+	/**
+	 * An API's money object -- `{currency, value}` -- as minor units.
+	 *
+	 * The shape most payment APIs write an amount in: a currency code and
+	 * a plain decimal string beside it, under names of the API's own
+	 * (Mollie's `currency` and `value`, PayPal's `currency_code` and
+	 * `value`, PayPal's older `currency` and `total`). The value is read by
+	 * from_decimal(), sign and all, in the currency the object names, else
+	 * in `$currency`. Never through a float.
+	 *
+	 *     Money::from_amount( [ 'currency' => 'EUR', 'value' => '10.00' ] );       // 1000
+	 *     Money::from_amount( [ 'value' => '-5.00' ], 'EUR' );                     // -500
+	 *     Money::from_amount( $paypal, '', 'currency_code' );                      // PayPal's
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed  $money        The object, as an array or an object.
+	 * @param string $currency     The currency to read it in when it names
+	 *                             none.
+	 * @param string $currency_key Which key holds the currency.
+	 * @param string $value_key    Which key holds the decimal.
+	 *
+	 * @return int 0 when there is no currency, or the value is not a plain
+	 *             decimal in it (see from_decimal()).
+	 */
+	public static function from_amount( mixed $money, string $currency = '', string $currency_key = 'currency', string $value_key = 'value' ): int {
+		$money = (array) $money;
+		$code  = strtoupper( trim( (string) ( $money[ $currency_key ] ?? $currency ) ) );
+
+		if ( '' === $code || ! is_scalar( $money[ $value_key ] ?? null ) ) {
+			return 0;
+		}
+
+		return self::from_decimal( (string) $money[ $value_key ], $code ) ?? 0;
 	}
 
 	/**
