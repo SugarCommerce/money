@@ -29,6 +29,7 @@ through a float on the way.
   without losing a penny
 * Say how a subscription bills — "/mo", "every 3 months", "Every 3 months"
 * Convert between currencies' minor units, and fill a currency select
+* Check an IBAN's country, length and checksum, and print it in groups of four
 
 ## Installation
 
@@ -214,6 +215,25 @@ dollars, Liechtenstein in francs, the CFA franc zones). A country whose money is
 not in the dataset gives `null` / `[]`, which means "use your default". The lev,
 the Antillean guilder and the old leone stay in the dataset so old orders still
 format, but no country pays in them.
+
+## IBANs
+
+```php
+use SugarCommerce\Money\Iban;
+
+Iban::is_valid( 'GB82 WEST 1234 5698 7654 32' );   // true
+Iban::is_valid( 'GB82 WEST 1234 5698 7654 33' );   // false — one digit wrong
+Iban::format( 'gb82west12345698765432' );          // GB82 WEST 1234 5698 7654 32
+Iban::normalise( 'gb82 west 1234 5698 7654 32' );  // GB82WEST12345698765432
+Iban::length( 'DE' );                              // 22; 0 where none is issued
+```
+
+`is_valid()` checks the ISO 13616 rules: a country that issues IBANs (the SWIFT
+registry's list), that country's length, letters and digits only, and the mod-97
+checksum, which catches every single mistyped character and almost every
+swapped pair. Spaces and case do not matter; any other character makes it
+invalid. It cannot tell whether the account exists — only the bank can. No
+big-number extension is needed.
 
 ## Security
 
