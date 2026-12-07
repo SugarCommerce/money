@@ -85,6 +85,7 @@ trait Formatting {
 	 * @param string $code     ISO-4217 code.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function with_symbol( string $rendered, int $amount, string $code ): string {
 		$symbol   = Currencies::symbol( $code );
@@ -113,6 +114,7 @@ trait Formatting {
 	 * @param string $code     ISO-4217 code.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function with_code( string $rendered, string $code ): string {
 		$suffix = Currencies::sanitize_code( $code );
@@ -142,6 +144,7 @@ trait Formatting {
 	 *
 	 * @return string|null Null when ICU cannot help: no ext-intl, a code
 	 *                     that is not three letters, a locale it refuses.
+	 * @since 1.0.0
 	 */
 	private static function localized( int $amount, string $code, string $locale, bool $symbol, bool $grouped, bool $compact ): ?string {
 		$safe = Currencies::sanitize_code( $code );
@@ -310,6 +313,7 @@ trait Formatting {
 	 * @param bool $compact Whether a whole amount drops its fraction.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function digits( int $amount, int $places, bool $grouped, bool $compact ): string {
 		$digits = str_pad( ltrim( (string) $amount, '-' ), $places + 1, '0', STR_PAD_LEFT );
@@ -333,6 +337,7 @@ trait Formatting {
 	 * @param string $digits Decimal digits, no sign.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function group( string $digits ): string {
 		return ltrim( strrev( chunk_split( strrev( $digits ), 3, ',' ) ), ',' );
@@ -345,6 +350,7 @@ trait Formatting {
 	 * @param int $places The currency's exponent.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_whole( int $amount, int $places ): bool {
 		return 0 === $amount % ( 10 ** $places );

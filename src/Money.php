@@ -19,8 +19,6 @@ use SugarCommerce\Money\Traits\Money\Parsing;
 use SugarCommerce\Money\Traits\Money\Sanitizing;
 
 /**
- * Class Money
- *
  * Formats and parses amounts held as integers in the smallest currency
  * unit — the representation Stripe, PayPal, Adyen and every sane
  * accounting system use.

@@ -264,6 +264,7 @@ trait Arithmetic {
 	 * @return int
 	 *
 	 * @throws \InvalidArgumentException When outside integer range.
+	 * @since 1.0.0
 	 */
 	private static function to_int( int|float $value ): int {
 		if ( is_int( $value ) ) {

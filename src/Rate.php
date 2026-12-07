@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Money;
 
 /**
- * Class Rate
- *
  * A tax rate, a commission, a discount. Each is a number that means one of two
  * entirely different things, and the number cannot say which: `20` is twenty
  * percent or twenty pounds, and getting it backwards on a discount is the
@@ -176,6 +174,7 @@ final class Rate {
 	 * @param int|float|string $value A number, or a numeric string.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	private static function whole( int|float|string $value ): int {
 		if ( is_int( $value ) ) {
@@ -226,6 +225,7 @@ final class Rate {
 	 * @param int   $decimals Decimal places.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function number( float $value, int $decimals ): string {
 		return function_exists( 'number_format_i18n' )

@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Money;
 
 /**
- * Class Render
- *
  * Money::format() returns text. This puts it in a page.
  *
  * Kept apart on purpose: formatting is arithmetic and has no opinion about
@@ -84,6 +82,7 @@ final class Render {
 	 * @param string $text The label.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function label( string $text ): string {
 		return sprintf( '<span class="screen-reader-text">%s</span>', esc_html( $text ) );

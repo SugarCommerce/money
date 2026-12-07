@@ -265,6 +265,7 @@ trait Parsing {
 	 * @throws \InvalidArgumentException When the input is not UTF-8, or has
 	 *                                   digits that cannot be read without
 	 *                                   ext-intl.
+	 * @since 1.0.0
 	 */
 	private static function in_ascii_digits( string $input ): string {
 		// Text that is not UTF-8 fails every /u pattern, which used to read
@@ -325,6 +326,7 @@ trait Parsing {
 	 * @return int Non-negative.
 	 *
 	 * @throws \InvalidArgumentException When the value reaches PHP_INT_MAX.
+	 * @since 1.0.0
 	 */
 	private static function digits_to_int( string $digits ): int {
 		$digits = ltrim( $digits, '0' );
@@ -355,6 +357,7 @@ trait Parsing {
 	 * @param int    $decimals Currency exponent.
 	 *
 	 * @return string Digits with at most one dot.
+	 * @since 1.0.0
 	 */
 	private static function normalize_separators( string $value, int $decimals ): string {
 		$last_dot   = strrpos( $value, '.' );

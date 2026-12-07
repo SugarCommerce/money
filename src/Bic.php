@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Money;
 
 /**
- * Class Bic
- *
  * A Business Identifier Code (ISO 9362), the "SWIFT code" a bank gives for
  * payments from abroad: four characters for the bank, two letters for its
  * country, two for the place, and three more for a branch when there is one
@@ -93,6 +91,7 @@ final class Bic {
 	 * @param string $code Two letters, upper case.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_country( string $code ): bool {
 		return 2 === strlen( $code ) && str_contains( ' ' . self::COUNTRIES . ' ', ' ' . $code . ' ' );

@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Money;
 
 /**
- * Class Options
- *
  * One formatter and one renderer, each taking an array, rather than a function
  * per combination. There were fifteen global helpers before this: a formatter,
  * a formatter with the code, a formatter with an interval, a renderer, a

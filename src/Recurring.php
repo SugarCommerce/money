@@ -14,8 +14,6 @@ namespace SugarCommerce\Money;
 
 
 /**
- * Class Recurring
- *
  * A subscription price is an amount and a period, and the period changes what
  * the amount means. £9.99 and £9.99 a month are different products.
  *
@@ -232,6 +230,7 @@ final class Recurring {
 	 * @param string $interval The interval.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function literal( string $interval ): string {
 		return str_replace( '%', '%%', $interval );
@@ -311,12 +310,19 @@ final class Recurring {
 	}
 
 	/**
-	 * The styles with_amount() writes in.
+	 * The short style for with_amount(), for beside a price: `$9.99/mo`.
 	 *
 	 * @since 1.0.0
 	 */
 	public const string SHORT = 'short';
-	public const string LONG  = 'long';
+
+	/**
+	 * The long style for with_amount(), for a line of its own:
+	 * `£35.99 / month`.
+	 *
+	 * @since 1.0.0
+	 */
+	public const string LONG = 'long';
 
 	/**
 	 * The intervals, for a settings dropdown.

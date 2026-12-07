@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Money;
 
 /**
- * Class Currencies
- *
  * The dataset {@see Money} formats against: 136 currencies, each with a
  * name, symbol, decimal exponent, locale, and issuing country.
  *

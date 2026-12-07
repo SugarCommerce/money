@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Money;
 
 /**
- * Class Iban
- *
  * An International Bank Account Number (ISO 13616): two letters for the
  * country, two check digits, then the country's own account number, at a
  * length each country fixes. `is_valid()` checks all three -- a known country,
@@ -210,6 +208,7 @@ final class Iban {
 	 * @param string $rearranged Letters and digits, the first four moved to the end.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	private static function mod97( string $rearranged ): int {
 		$digits = '';
