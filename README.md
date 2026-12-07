@@ -235,6 +235,23 @@ swapped pair. Spaces and case do not matter; any other character makes it
 invalid. It cannot tell whether the account exists — only the bank can. No
 big-number extension is needed.
 
+## BICs
+
+```php
+use SugarCommerce\Money\Bic;
+
+Bic::is_valid( 'DEUTDEFF500' );   // true
+Bic::is_valid( 'BUKBGX22' );      // false — no country GX
+Bic::normalise( 'deut de ff' );   // DEUTDEFF
+Bic::country( 'BUKBGB22' );       // GB
+```
+
+`is_valid()` checks the ISO 9362 shape — eight or eleven letters and digits: the
+bank's four, a real country's two letters, the place's two, and a branch's three
+— which catches a dropped or extra character and a mistyped country. A BIC has
+no check digit, so a wrong letter in the bank's part passes; only the bank can
+say the code is theirs.
+
 ## Security
 
 * A currency code from a query string never reaches the page: an unknown one is
