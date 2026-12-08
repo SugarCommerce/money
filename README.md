@@ -272,7 +272,7 @@ say the code is theirs.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 * ext-intl, optionally, for the `locale` option
 
 ## License
