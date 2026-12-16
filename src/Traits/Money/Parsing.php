@@ -371,11 +371,13 @@ trait Parsing {
 		}
 
 		// Only commas. Grouped thousands ("1,234,567") have three digits
-		// after each; a single comma with a short tail is a decimal mark.
+		// after each; a single comma with a short tail is a decimal mark,
+		// and so is one after a nought ("0,500"), which groups nothing.
 		if ( false !== $last_comma ) {
-			$tail = strlen( $value ) - $last_comma - 1;
+			$tail   = strlen( $value ) - $last_comma - 1;
+			$nought = '' === trim( substr( $value, 0, $last_comma ), '0' );
 
-			return ( 3 === $tail && 3 !== $decimals )
+			return ( 3 === $tail && 3 !== $decimals && ! $nought )
 				? str_replace( ',', '', $value )
 				: str_replace( ',', '.', $value );
 		}

@@ -137,6 +137,24 @@ final class HardeningTest extends TestCase {
 	}
 
 	/**
+	 * Nothing is grouped after a nought: "0,500" is fifty cents typed the
+	 * European way, not five hundred euros.
+	 */
+	public function test_a_comma_after_nought_is_a_decimal_mark(): void {
+		$this->assertSame( 50, Money::parse( '0,500', 'EUR' ) );
+		$this->assertSame( 50, Money::parse( '€0,500', 'EUR' ) );
+		$this->assertSame( -50, Money::parse( '-0,500', 'EUR' ) );
+		$this->assertSame( 50, Money::parse( ',500', 'EUR' ) );
+		$this->assertSame( 500, Money::parse( '0,500', 'BHD' ) );
+		$this->assertSame( 100050, Money::parse( '1.000,50', 'EUR' ) );
+		$this->assertSame( 1000000, Money::parse( '10,000', 'EUR' ) );
+
+		// As "0.125" is refused: finer than a cent.
+		$this->expectException( InvalidArgumentException::class );
+		Money::parse( '0,125', 'USD' );
+	}
+
+	/**
 	 * And they format exactly: number_format() takes a float, which had
 	 * already rounded the last digits away.
 	 */
