@@ -1,6 +1,6 @@
 {
     "name": "sugarcommerce/money",
-    "description": "Money as whole numbers of pence, cents and yen for WordPress: format, parse and check amounts in 136 currencies, each with the right number of decimal places.",
+    "description": "Money as whole numbers for WordPress, in 136 currencies.",
     "homepage": "https://github.com/SugarCommerce/money",
     "type": "library",
     "license": "GPL-2.0-or-later",
