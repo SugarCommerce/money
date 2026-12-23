@@ -279,6 +279,62 @@ trait Formatting {
 	}
 
 	/**
+	 * An amount as another system's whole number: its own smallest unit,
+	 * at its own number of places.
+	 *
+	 * For an API that takes whole numbers and counts a currency otherwise
+	 * than ISO 4217 does -- hundredths of a yen, whole krónur. Fewer places
+	 * than the currency's are rounded half away from zero; ask is_exact_at()
+	 * first where a rounded figure would be a different charge.
+	 *
+	 *     Money::units_at( 4900, 'USD', 2 );  // 4900
+	 *     Money::units_at( 1000, 'JPY', 2 );  // 100000
+	 *     Money::units_at( 1230, 'KWD', 2 );  // 123
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int    $amount Amount in the currency's smallest unit.
+	 * @param string $code   ISO-4217 code.
+	 * @param int    $places The decimals the other system counts in.
+	 *
+	 * @return int
+	 */
+	public static function units_at( int $amount, string $code, int $places ): int {
+		$places = max( 0, $places );
+
+		return (int) str_replace( '.', '', self::decimal_at( $amount, $code, $places ) );
+	}
+
+	/**
+	 * An amount another system said as its whole number (units_at()), in
+	 * this currency's smallest unit.
+	 *
+	 *     Money::from_units_at( 100000, 'JPY', 2 );  // 1000
+	 *     Money::from_units_at( '123', 'KWD', 2 );   // 1230
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed  $units  What it said; nought for anything not a number.
+	 * @param string $code   ISO-4217 code.
+	 * @param int    $places The decimals the other system counts in.
+	 *
+	 * @return int
+	 */
+	public static function from_units_at( mixed $units, string $code, int $places ): int {
+		if ( ! is_numeric( $units ) ) {
+			return 0;
+		}
+
+		$units  = (int) $units;
+		$places = max( 0, $places );
+		$own    = Currencies::decimals( $code );
+
+		return $places > $own
+			? (int) round( $units / 10 ** ( $places - $own ) )
+			: $units * 10 ** ( $own - $places );
+	}
+
+	/**
 	 * Whether an amount can be written at another system's number of
 	 * places without rounding: decimal_at() says it exactly.
 	 *

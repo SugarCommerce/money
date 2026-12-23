@@ -48,6 +48,38 @@ final class DecimalAtTest extends TestCase {
 		$this->assertSame( $expected, Money::decimal_at( $amount, $code, $places ) );
 	}
 
+	/**
+	 * Amounts, currencies, places and the whole number they are there.
+	 *
+	 * @return array<string, array{0: int, 1: string, 2: int, 3: int}>
+	 */
+	public static function counted(): array {
+		return array(
+			'own places'          => array( 4900, 'USD', 2, 4900 ),
+			'pennies'             => array( 5, 'USD', 2, 5 ),
+			'yen in hundredths'   => array( 1000, 'JPY', 2, 100000 ),
+			'yen as they are'     => array( 1000, 'JPY', 0, 1000 ),
+			'krónur whole'        => array( 123400, 'ISK', 0, 1234 ),
+			'dinars at two'       => array( 1230, 'KWD', 2, 123 ),
+			'negative'            => array( -1230, 'KWD', 2, -123 ),
+			'large, no float'     => array( 9007199254740993, 'USD', 2, 9007199254740993 ),
+		);
+	}
+
+	#[DataProvider( 'counted' )]
+	public function test_units_at_and_back( int $amount, string $code, int $places, int $units ): void {
+		$this->assertSame( $units, Money::units_at( $amount, $code, $places ) );
+		$this->assertSame( $amount, Money::from_units_at( $units, $code, $places ) );
+		$this->assertSame( $amount, Money::from_units_at( (string) $units, $code, $places ) );
+	}
+
+	public function test_from_units_at_takes_what_an_api_says(): void {
+		$this->assertSame( 0, Money::from_units_at( null, 'USD', 2 ) );
+		$this->assertSame( 0, Money::from_units_at( 'lots', 'USD', 2 ) );
+		$this->assertSame( 0, Money::from_units_at( array( 5 ), 'USD', 2 ) );
+		$this->assertSame( 1001, Money::from_units_at( 100050, 'JPY', 2 ) );
+	}
+
 	public function test_decimal_at_agrees_with_decimal_at_the_currencys_own_places(): void {
 		foreach ( array( 'USD', 'JPY', 'KWD' ) as $code ) {
 			foreach ( array( 0, 1, 99, 100, 12345, -12345 ) as $amount ) {

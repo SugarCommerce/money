@@ -89,6 +89,8 @@ Money::input_value( 123450, 'USD' );       // 1234.50 — for a form field
 Money::value( $total, 'GBP', true );       // £12.00, or — when the total is null
 Money::decimal_at( 150050, 'HUF', 0 );     // 1501 — at an API's own places, rounded half away from zero
 Money::is_exact_at( 150050, 'HUF', 0 );    // false — that would be rounded; step_at( 'HUF', 0 ) is 100
+Money::units_at( 1000, 'JPY', 2 );         // 100000 — for an API that counts a yen in hundredths
+Money::from_units_at( 100000, 'JPY', 2 );  // 1000 — and back
 ```
 
 `compact` is for a price being advertised, never a receipt. `locale` needs
