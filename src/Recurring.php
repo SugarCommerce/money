@@ -67,12 +67,20 @@ final class Recurring {
 			return self::short( $interval );
 		}
 
-		return ' ' . sprintf(
-			/* translators: 1: how many intervals, 2: the interval, pluralised. */
-			__( 'every %1$d %2$s', 'sugarcommerce' ),
-			$count,
-			self::plural( $interval, $count )
-		);
+		// Whole phrases, as label()'s are and for its reasons.
+		$text = match ( $interval ) {
+			/* translators: after a price. %d: how many days between charges. */
+			'day'   => _n( 'every %d day', 'every %d days', $count, 'sugarcommerce' ),
+			/* translators: after a price. %d: how many weeks between charges. */
+			'week'  => _n( 'every %d week', 'every %d weeks', $count, 'sugarcommerce' ),
+			/* translators: after a price. %d: how many months between charges. */
+			'month' => _n( 'every %d month', 'every %d months', $count, 'sugarcommerce' ),
+			/* translators: after a price. %d: how many years between charges. */
+			'year'  => _n( 'every %d year', 'every %d years', $count, 'sugarcommerce' ),
+			default => 'every %d ' . self::literal( $interval ) . 's',
+		};
+
+		return ' ' . sprintf( $text, $count );
 	}
 
 	/**
@@ -91,29 +99,6 @@ final class Recurring {
 			'month' => '/' . __( 'mo', 'sugarcommerce' ),
 			'year'  => '/' . __( 'yr', 'sugarcommerce' ),
 			default => '/' . $interval,
-		};
-	}
-
-	/**
-	 * The interval, pluralised.
-	 *
-	 * Through _n() rather than by appending an "s", because the count decides
-	 * the form and not every language agrees that two is plural.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $interval The interval.
-	 * @param int    $count    How many.
-	 *
-	 * @return string
-	 */
-	private static function plural( string $interval, int $count ): string {
-		return match ( $interval ) {
-			'day'   => _n( 'day', 'days', $count, 'sugarcommerce' ),
-			'week'  => _n( 'week', 'weeks', $count, 'sugarcommerce' ),
-			'month' => _n( 'month', 'months', $count, 'sugarcommerce' ),
-			'year'  => _n( 'year', 'years', $count, 'sugarcommerce' ),
-			default => $interval . 's',
 		};
 	}
 

@@ -164,6 +164,7 @@ final class LabelsTest extends TestCase {
 
 		$this->assertSame( '$9.99/mo', Recurring::with_amount( '$9.99', 'month' ) );
 		$this->assertSame( '$30.00 every 3 months', Recurring::with_amount( '$30.00', 'month', 3 ) );
+		$this->assertSame( '$30.00 every 2 %ss', Recurring::with_amount( '$30.00', '%s', 2 ) );
 
 		// The short one is what format() writes.
 		$this->assertSame(
